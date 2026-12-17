@@ -12,9 +12,10 @@ Use only the subdomain form (`https://<cid>.ipfs.dweb.link/`). Path gateways suc
 
 ### Releases
 
-| Date       | CID                                                           | Commit    | Network                  |
-| ---------- | ------------------------------------------------------------- | --------- | ------------------------ |
-| 2026-11-13 | `bafybeih4kwjo23lgpxyevvabgymzjpgebslh7vibgn5p4hpespthodypnq` | `657e82b` | Intuition mainnet (1155) |
+| Date       | CID                                                           | Commit    | Network                   |
+| ---------- | ------------------------------------------------------------- | --------- | ------------------------- |
+| 2026-11-13 | `bafybeih4kwjo23lgpxyevvabgymzjpgebslh7vibgn5p4hpespthodypnq` | `657e82b` | Intuition mainnet (1155)  |
+| 2026-12-17 | `bafybeieuh4tsdpsqsryeu4bmaago5bv3nacgscivuem7ksskiec5jubllm` | `35577fa` | Intuition testnet (13579) |
 
 Each release has a new CID. Imported transaction history is stored per site origin, so it starts empty on each release.
 
