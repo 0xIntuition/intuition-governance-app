@@ -2,8 +2,9 @@ import { defineChain, getAddress } from "viem";
 
 // Mainnet: intuition-contracts-v2-governance config/1155.json, deployed Nov 6, 2026
 // (blocks 10,565,302 to 10,565,310, governance commit 56c4553b0043e0c484e604afe3ef97447e5488d6).
-// Testnet: intuition-contracts-v2-governance deployments.md and config/13579.json,
-// 2026-11-04, governance commit 8434b5ce3a232364392c4bc3f5efbfdeefcc6d57.
+// Testnet: intuition-contracts-v2-governance deployments.md and config/13579.json, deployed Dec 17, 2026
+// (blocks 10,038,155 to 10,038,167, governance commit 297bde8676a934dbb1f1ed8fba902a0f0c361385)
+// on the canonical public testnet core.
 // Keep superseded routes out of this configuration.
 const deployments = {
   mainnet: {
@@ -33,18 +34,18 @@ const deployments = {
     name: "Intuition testnet",
     rpcUrl: process.env.NEXT_PUBLIC_RPC_URL || "https://testnet.rpc.intuition.systems/http",
     explorer: "https://intuition-testnet.explorer.caldera.xyz",
-    dao: getAddress("0x866DBeF7fcfC703FBce7eb0292912f1A9D81EC99"),
-    plugin: getAddress("0x61818dCD98276a426b6B95bDCB9E9FCC2235ED46"),
-    adapter: getAddress("0x66591cdB76D6feC57A056A53faD3d35f850354df"),
-    trustBonding: getAddress("0xc72c348dD5574C10245066846cbA6ce98C3282fc"),
-    multiVault: getAddress("0xAC1AA948D5c40b6C60a07170C5794E595d08C32c"),
+    dao: getAddress("0xaED37E88f3F4A95942180F13c0Ea4f02cd8A4AEf"),
+    plugin: getAddress("0x234f9b9B4b8e765d2a8A98C819c52b7804ABebbA"),
+    adapter: getAddress("0x99D7d9568f68ABa01d43d19052CaAde08B27A0ba"),
+    trustBonding: getAddress("0xFd318c71928a59D49F1FC6D08B925a656688aD4E"),
+    multiVault: getAddress("0x2Ece8D4dEdcB9918A398528f3fa4688b1d2CAB91"),
     wrappedTrust: getAddress("0xDE80b6EE63f7D809427CA350e30093F436A0fe35"),
-    manager: getAddress("0x54C15B56800235F273bb659aea820c9D3112B3FD"),
+    manager: getAddress("0x91E56c9da2E59Abb3E72862177Cd8EEEf28AA00D"),
     managerLabel: "testnet EOA",
-    upgradesTimelock: getAddress("0xA531EAE7752DddF966E9959B4dab82793C971BB1"),
-    parametersTimelock: getAddress("0x23C50180DF511b0cccf12a2dD0D3203b25f33Ee5"),
-    proxyAdmin: getAddress("0x50AAe824607eB17F65dBfaec065e8cC9F210e50E"),
-    deploymentBlock: 9375982n,
+    upgradesTimelock: getAddress("0x2c3Af9B924674096B61B72f2237B4Dc4239b7e50"),
+    parametersTimelock: getAddress("0x8E1d09A611AfCcBF1EEd92Be66F518D4AEaDa649"),
+    proxyAdmin: getAddress("0x8C4c28882cB14598e10b5D596CB49CDEf3c1F6D6"),
+    deploymentBlock: 10038155n,
     tokenSymbol: "veTRUST",
     tokenDecimals: 18,
     nativeCurrency: { name: "Test TRUST", symbol: "tTRUST", decimals: 18 },
@@ -74,16 +75,12 @@ export const governanceChain = defineChain({
   testnet: deployment.testnet,
 });
 
-// Verified creation receipt hashes from the testnet deployment. Import is explicit;
-// the browser still fetches and validates these receipts before saving any events.
+// Verified receipt hashes from the testnet deployment: the creation and execution of its
+// first proposal. Import is explicit; the browser still fetches and validates these receipts
+// before saving any events.
 const testnetFixtureTransactions = [
-  "0xa32ba33ec5b63d6fd93d19a4d76e25ddbd84726fca5f5ac60aee47c9d7c50a6a",
-  "0x35d2a1e3737d42895b1a8b68f68652f0b26ed9b38345e78541cc5f862e86b530",
-  "0x8943d808daaf11e5333089f31a8ae76eae53d62924aad203674af8e0bc5c8d9b",
-  "0x51f5146e4dc97f2311f460aa1c34ec1e589b9ba1b692d33164a4a06e15aee99c",
-  "0x67f617ca584ed4bfd4738193dfc53d0b9453d58e950ee8beb515c59112356131",
-  "0x06eb33cdd6f2ff760771d829afbefb2439ee645b8fcf53af4c70e8047d15c56b",
-  "0x56a2ac7ecbf3a25c5b143e1d532ef6439238f17f43daebf225f14f9a7e7e424a",
+  "0xe8b0e667309e642bbe51a45a34a43b6459d6c812383c79c4cbe633fec6566ddc",
+  "0x50d1b02772430d57f74cad1efaed9b0600996aa1f7feed950c5f3ace14d6ff43",
 ] as const;
 
 export const fixtureTransactions: readonly `0x${string}`[] = deployment.testnet ? testnetFixtureTransactions : [];

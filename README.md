@@ -12,9 +12,10 @@ Use only the subdomain form (`https://<cid>.ipfs.dweb.link/`). Path gateways suc
 
 ### Releases
 
-| Date       | CID                                                           | Commit    | Network                  |
-| ---------- | ------------------------------------------------------------- | --------- | ------------------------ |
-| 2026-11-13 | `bafybeih4kwjo23lgpxyevvabgymzjpgebslh7vibgn5p4hpespthodypnq` | `657e82b` | Intuition mainnet (1155) |
+| Date       | CID                                                           | Commit    | Network                   |
+| ---------- | ------------------------------------------------------------- | --------- | ------------------------- |
+| 2026-11-13 | `bafybeih4kwjo23lgpxyevvabgymzjpgebslh7vibgn5p4hpespthodypnq` | `657e82b` | Intuition mainnet (1155)  |
+| 2026-12-17 | `bafybeieuh4tsdpsqsryeu4bmaago5bv3nacgscivuem7ksskiec5jubllm` | `35577fa` | Intuition testnet (13579) |
 
 Each release has a new CID. Imported transaction history is stored per site origin, so it starts empty on each release.
 
@@ -27,7 +28,7 @@ pnpm --filter dao-ui dev
 
 Builds target Intuition mainnet (chain 1155). Set `NEXT_PUBLIC_GOVERNANCE_NETWORK=testnet` for the testnet deployment (chain 13579). Proposals, veto totals, status and the creator are read from chain; the creator comes from the plugin's `ProposalCreated` log, read from the few blocks at the proposal's creation timestamp (its snapshot plus one second), found by a binary search over block timestamps. Veto and execution need a connected wallet on the same network and an explicit confirmation.
 
-Manual transaction import is off by default. Set `NEXT_PUBLIC_GOVERNANCE_IMPORT=true` to show the import form and the browser-local activity history. On testnet, **Import testnet fixtures** then loads the deployed sample proposals in executed, vetoed, active and executable states. Importing only reads chain data.
+Manual transaction import is off by default. Set `NEXT_PUBLIC_GOVERNANCE_IMPORT=true` to show the import form and the browser-local activity history. On testnet, **Import testnet fixtures** then loads the creation and execution receipts of the deployment's first proposal. Importing only reads chain data.
 
 **Setup & lock TRUST** (`/setup`) shows the configured contracts, including MultiVault and TrustBonding, and guides a funded wallet through wrapping TRUST, approving the amount and locking it. Existing locks can receive additions; expired locks can be withdrawn as wrapped TRUST.
 

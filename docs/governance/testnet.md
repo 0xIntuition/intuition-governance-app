@@ -4,26 +4,26 @@ Implemented on the existing `development` branch, 2026-11-04. This is the first 
 
 ## Deployment
 
-The source manifest is `intuition-contracts-v2-governance/deployments.md` in the sibling checkout supplied by the user. Its current `config/13579.json` and generated `abis/OptimisticTokenVotingPlugin.ts` identify governance source commit `8434b5ce3a232364392c4bc3f5efbfdeefcc6d57`. The plugin ABI is bundled in `packages/ui/src/governance/plugin-abi.ts`; the application does not require the sibling checkout at runtime.
+The source manifest is `deployments.md` and `config/13579.json` in `intuition-contracts-v2-governance`. Governance was deployed on 2026-12-17 (blocks 10,038,155 to 10,038,167) from governance commit `297bde8676a934dbb1f1ed8fba902a0f0c361385`, on the canonical public testnet core. Its contract sources and generated `abis/OptimisticTokenVotingPlugin.ts` are unchanged from commit `8434b5ce3a232364392c4bc3f5efbfdeefcc6d57`, which the bundled ABI in `packages/ui/src/governance/plugin-abi.ts` was taken from; the application does not require that repository at runtime. The earlier test deployment from November 2026 is superseded and no longer configured.
 
 | Setting | Pinned value |
 | --- | --- |
 | Network | Intuition testnet, chain ID `13579` |
 | RPC | `https://testnet.rpc.intuition.systems/http` |
 | Explorer | `https://intuition-testnet.explorer.caldera.xyz` |
-| DAO | `0x866DBeF7fcfC703FBce7eb0292912f1A9D81EC99` |
-| Optimistic plugin | `0x61818dCD98276a426b6B95bDCB9E9FCC2235ED46` |
-| veTRUST adapter | `0x66591cdB76D6feC57A056A53faD3d35f850354df` |
-| TrustBonding proxy | `0xc72c348dD5574C10245066846cbA6ce98C3282fc` |
-| MultiVault proxy | `0xAC1AA948D5c40b6C60a07170C5794E595d08C32c` |
+| DAO | `0xaED37E88f3F4A95942180F13c0Ea4f02cd8A4AEf` |
+| Optimistic plugin | `0x234f9b9B4b8e765d2a8A98C819c52b7804ABebbA` |
+| veTRUST adapter | `0x99D7d9568f68ABa01d43d19052CaAde08B27A0ba` |
+| TrustBonding proxy | `0xFd318c71928a59D49F1FC6D08B925a656688aD4E` |
+| MultiVault proxy | `0x2Ece8D4dEdcB9918A398528f3fa4688b1d2CAB91` |
 | Wrapped testnet TRUST | `0xDE80b6EE63f7D809427CA350e30093F436A0fe35` |
-| Manager (testnet EOA) | `0x54C15B56800235F273bb659aea820c9D3112B3FD` |
-| Upgrades timelock | `0xA531EAE7752DddF966E9959B4dab82793C971BB1` |
-| Parameters timelock | `0x23C50180DF511b0cccf12a2dD0D3203b25f33Ee5` |
-| TrustBonding ProxyAdmin | `0x50AAe824607eB17F65dBfaec065e8cC9F210e50E` |
-| Deployment block | `9375982` |
+| Manager (testnet EOA) | `0x91E56c9da2E59Abb3E72862177Cd8EEEf28AA00D` |
+| Upgrades timelock | `0x2c3Af9B924674096B61B72f2237B4Dc4239b7e50` |
+| Parameters timelock | `0x8E1d09A611AfCcBF1EEd92Be66F518D4AEaDa649` |
+| TrustBonding ProxyAdmin | `0x8C4c28882cB14598e10b5D596CB49CDEf3c1F6D6` |
+| Deployment block | `10038155` |
 
-The runtime verifies chain identity, contract bytecode, plugin DAO/adapter links, adapter TrustBonding source and supported voting mode. Live reads confirmed a 20% veto threshold, 120-second minimum duration, `skipL2 = true`, and a 120-second upgrades timelock delay. These settings are displayed from contract reads. This is real timestamp-based, decaying veTRUST, not the superseded mock-token route.
+The runtime verifies chain identity, contract bytecode, plugin DAO/adapter links, adapter TrustBonding source and supported voting mode. Live reads on 2026-12-17 confirmed a 50% veto threshold, 3,600-second minimum duration, `skipL2 = true`, and a 3,600-second delay on both timelocks. The DAO holds the executor role on both timelocks. These settings are displayed from contract reads. This is real timestamp-based, decaying veTRUST, not the superseded mock-token route.
 
 The testnet can remain idle between transactions. Confirmed proposal data, tallies and snapshot supply/power are read at a single mined block. `canExecute`, `canVeto`, current voting power, timelock readiness and pre-submit simulation use the pending block so eligibility reflects the next transaction's time. The interface labels that distinction. A ready governance proposal can still fail execution if a nested action fails; the full call is simulated before wallet submission.
 
@@ -36,18 +36,15 @@ pnpm --filter dao-ui dev
 
 No environment file is required. `NEXT_PUBLIC_RPC_URL` optionally replaces the public RPC with another endpoint for chain 13579. `NEXT_PUBLIC_WALLET_CONNECT_PROJECT_ID` enables WalletConnect; injected wallets work without it. Public environment values are shipped to the browser; do not put private credentials there.
 
-With `NEXT_PUBLIC_GOVERNANCE_IMPORT=true`, select **Import testnet fixtures** to fetch and validate seven receipts: four creations, two vetoes and one execution. Import never sends transactions. The transactions are pinned in `packages/ui/src/governance/deployment.ts`; the receipt logs used by unit tests are in its adjacent `__tests__/fixtures` directory.
+With `NEXT_PUBLIC_GOVERNANCE_IMPORT=true`, select **Import testnet fixtures** to fetch and validate two receipts: the creation and execution of the deployment's first proposal. Import never sends transactions. The transactions are pinned in `packages/ui/src/governance/deployment.ts`; the receipt logs used by unit tests are in its adjacent `__tests__/fixtures` directory.
 
-| Fixture | Proposal ID | Read-only check on 2026-11-04 |
-| --- | --- | --- |
-| A | `610405300457693690041668389091439876825658949632` | Executed; small-holder veto below threshold |
-| B | `610405307603623395381376122209688258440691974145` | Vetoed; large-holder veto reached threshold |
-| C | `610405314749553100721131663754552473100648185858` | Active |
-| D | `610405553968057046140823679727932815138873147395` | Executable at pending block |
+| Proposal ID | Read-only check on 2026-12-17 |
+| --- | --- |
+| `611663395146932719096361147721052184496631185408` | Executed; granted proposer permission to `0x4Ff2D2D253827897210bf1f29713f8389f55C68E` |
 
-Fixture states can change as wallets interact with them. A proposal detail can also be opened with `/?proposal=<decimal-id>` without importing its creation receipt.
+Active, executable and vetoed states need new proposals; create one with **New proposal** as described below. A proposal detail can also be opened with `/?proposal=<decimal-id>` without importing its creation receipt.
 
-The fixture manifest identifies a large holder `0xbfc4cB2f93DeEd91de9a07910C957788cF95BA28` and small holder `0xd0516F34c2bf53C8df806132Ba3A335b9A5F038B`. Eligibility is always checked for the connected wallet against the proposal's snapshot. No private keys belong in the frontend.
+At deployment the veTRUST holders are the manager (100 wrapped TRUST locked) and `0xB8e3452E62B45e654a300a296061597E3Cf3e039` (10 wrapped TRUST locked), both until 2028-12-14. Eligibility is always checked for the connected wallet against the proposal's snapshot. No private keys belong in the frontend.
 
 ## Supported behavior
 
@@ -81,9 +78,9 @@ New deposits only affect future proposal snapshots. They do not give a new teste
 
 ### Adding test proposers
 
-The deployed manager wallet has `PROPOSER_PERMISSION`, but it does **not** hold DAO `ROOT_PERMISSION`. The DAO itself holds root permission. Being the deployer does not bypass this arrangement; these permissions were verified through RPC on 2026-11-04.
+The deployed manager wallet has `PROPOSER_PERMISSION`, but it does **not** hold DAO `ROOT_PERMISSION`. The DAO itself holds root permission. Being the deployer does not bypass this arrangement; these permissions were verified through RPC on 2026-12-17. The first proposal used the flow below to add `0x4Ff2D2D253827897210bf1f29713f8389f55C68E` as a second proposer.
 
-Connect an existing proposer, choose **New proposal → Add proposer**, enter the other wallet, and review the proposal. Its single action calls `DAO.grant(plugin, wallet, PROPOSER_PERMISSION_ID)` with zero native value. After the veto window (currently at least 120 seconds), open the proposal and execute it if eligible. The recipient can then connect and propose. This grants neither DAO root access nor a timelock scheduling role. Locking TRUST is separate and is needed for voting power; lock before creating the proposal whose snapshot the tester will vote on.
+Connect an existing proposer, choose **New proposal → Add proposer**, enter the other wallet, and review the proposal. Its single action calls `DAO.grant(plugin, wallet, PROPOSER_PERMISSION_ID)` with zero native value. After the veto window (currently at least 3,600 seconds), open the proposal and execute it if eligible. The recipient can then connect and propose. This grants neither DAO root access nor a timelock scheduling role. Locking TRUST is separate and is needed for voting power; lock before creating the proposal whose snapshot the tester will vote on.
 
 No deployment-to-head scans, indexer, external ABI lookup, metadata download, server-side cache, or pinning endpoint is used by the active application. The old `/api/ipfs` and `/api/pin` handlers have been removed. Unsupported plugin routes do not expose legacy functionality.
 
@@ -91,7 +88,7 @@ No deployment-to-head scans, indexer, external ABI lookup, metadata download, se
 
 Local history is partial, browser-specific and origin-specific. A second browser or changed hosting origin starts empty. Clearing site data removes it. Keep transaction hashes for recovery. RPC verification establishes current inclusion, not irreversible finality.
 
-Fixtures A–C refer to unpinned IPFS metadata; D has empty metadata. The interface shows the onchain reference, linked when it is an `ipfs://` or `https://` URI, and nothing when it is empty. RPC cannot reconstruct documents that were never published. Action bytes and current contract reads remain available.
+The fixture proposal's metadata is a plain-text note, not a URI. The interface shows the onchain reference, linked when it is an `ipfs://` or `https://` URI, and nothing when it is empty. RPC cannot reconstruct documents that were never published. Action bytes and current contract reads remain available.
 
 This slice supports only the supplied testnet deployment. Mainnet/anvil selection, manager/Safe export, rich metadata preparation and publishing, broader ABI decoding, full timelock evidence presentation, public hosting and legacy dependency cleanup remain in the project backlog. The manager EOA here must not be represented as a Safe. Legacy builder code is retained for subsequent reuse but is not routed into this interface.
 
@@ -106,14 +103,16 @@ CHECK_GOVERNANCE_RPC=1 pnpm --filter dao-ui exec vitest run src/governance/__tes
 CHECK_GOVERNANCE_RPC=1 pnpm --filter dao-ui exec vitest run src/governance/__tests__/locking.test.ts
 ```
 
-The live check only reads RPC; it does not sign or broadcast. Unit coverage includes recorded creation/veto/execution receipts, foreign emitters, Safe-wrapped log handling, malformed inputs, missing/noncanonical receipts, storage corruption/quota failure, bigint precision, threshold rounding, pinned confirmed reads versus pending eligibility, and nested action decoding.
+The live check only reads RPC; it does not sign or broadcast. Unit coverage includes recorded creation/execution receipts, an encoded veto log, foreign emitters, Safe-wrapped log handling, malformed inputs, missing/noncanonical receipts, storage corruption/quota failure, bigint precision, threshold rounding, pinned confirmed reads versus pending eligibility, and nested action decoding.
 
 Results on 2026-11-04: typecheck and lint passed; 253 unit tests passed across 33 files (the opt-in live test is skipped by default); the separate live test passed; production build passed and emitted only static page routes. Static security, logic and CI/history review found no HIGH issues. The identified receipt-save, pagination and replacement-handling issues were corrected; logic fixes were independently rechecked. Existing toolchain warnings about deprecated `next lint`, Browserslist age and workspace build-script configuration remain outside this slice.
 
 Setup follow-up on the same date: 266 unit tests passed, with two live checks skipped by default. The separate locking live check passed against the configured contracts and funded manager account. Typecheck, lint and production build passed, including the static `/setup` route. Static transaction-flow review identified a receipt-retry cleanup issue; it was fixed and independently rechecked. Locking coverage includes exact decimal precision, weekly rounding, native balance reserve, wrap-shortfall/approval progression, exact calldata and spender, failed simulations, identity checks, and withdrawal guards.
 
-Manual UI and wallet review remains user-owned: import fixtures, reload, open proposal C/D, compare the visible actions, and check wallet veto/execution with the intended test account. Browser QA and signed transactions were not performed during implementation.
+Manual UI and wallet review remains user-owned: import fixtures, reload, open the fixture proposal, compare the visible actions, and check wallet veto/execution with the intended test account. Browser QA and signed transactions were not performed during implementation.
 
 For the new form, manually open `/setup`, connect a funded testnet wallet, enter a small amount and 30-day duration, then confirm wrap, approval and lock in sequence. Check the resulting lock and voting power, and use a newly created proposal to test that wallet's veto eligibility. A rejected wallet step should preserve the input and earlier confirmed steps.
 
 Proposal creation follow-up: construction and preflight tests cover exact permission calldata, stale permissions/settings, invalid addresses and wildcard grants, duration/value precision, receipt-size bounds and pending-block simulation. Component tests cover unauthorized/wrong-chain wallets, account changes during preparation, signature rejection, confirmation retries, mismatched/reverted transactions, calldata casing and storage failure after success. A read-only `eth_call` of a no-action proposal succeeded from the manager account. No proposal was broadcast during verification. For manual review, create a test proposal, then follow the Add proposer flow above with a second wallet.
+
+Redeployment follow-up on 2026-12-17: the testnet configuration and fixtures moved to the deployment above. Typecheck and lint passed; 333 unit tests passed across 40 files, with three live checks skipped by default. The three opt-in live checks passed against the new contracts. No transaction was broadcast during verification.
