@@ -1,11 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
-import { encodeFunctionData, type Address, type Hex, type TransactionReceipt } from "viem";
+import {
+  encodeAbiParameters,
+  encodeEventTopics,
+  encodeFunctionData,
+  type Address,
+  type Hex,
+  type TransactionReceipt,
+} from "viem";
 import logs from "./fixtures/plugin-logs.json";
 import { decodeStoredEvents, normalizeReceipt, parseTransactionHash, receiptSchema } from "../events";
 import { clearReceipts, loadReceipts, removeReceipt, saveReceipt, storagePrefix } from "../storage";
 import { decodeAction, fetchReceipt, proposalStatus, readProposal, vetoThreshold, type GovernanceClient } from "../rpc";
 import { deployment, fixtureTransactions } from "../deployment";
-import { timelockAbi, proxyAdminAbi } from "../contracts";
+import { pluginAbi, timelockAbi, proxyAdminAbi } from "../contracts";
 
 const HASH = fixtureTransactions[0];
 function receiptFor(hash: string = HASH) {
@@ -43,13 +50,28 @@ class MemoryStorage implements Storage {
 }
 
 describe("deployed receipt import", () => {
-  it("decodes real creation, veto and execution receipts without losing proposal integer precision", () => {
+  it("decodes real creation and execution receipts without losing proposal integer precision", () => {
     const events = fixtureTransactions.flatMap((hash) => decodeStoredEvents(normalizeReceipt(receiptFor(hash))));
-    expect(events.filter((e) => e.name === "ProposalCreated")).toHaveLength(4);
-    expect(events.filter((e) => e.name === "VetoCast")).toHaveLength(2);
-    expect(events.filter((e) => e.name === "ProposalExecuted")).toHaveLength(1);
-    expect(events[0].proposalId).toBe("610405300457693690041668389091439876825658949632");
+    expect(events.map((e) => e.name)).toEqual(["ProposalCreated", "ProposalExecuted"]);
+    expect(events[0].proposalId).toBe("611663395146932719096361147721052184496631185408");
+    expect(events[1].proposalId).toBe(events[0].proposalId);
     expect(events[0].creator?.toLowerCase()).toBe(deployment.manager.toLowerCase());
+  });
+  it("decodes veto events from the configured plugin", () => {
+    const original = receiptFor();
+    const proposalId = 611663395146932719096361147721052184496631185408n;
+    const veto = {
+      ...original.logs[0],
+      topics: encodeEventTopics({
+        abi: pluginAbi,
+        eventName: "VetoCast",
+        args: { proposalId, voter: deployment.manager },
+      }) as [Hex, ...Hex[]],
+      data: encodeAbiParameters([{ type: "uint256" }], [10n ** 20n]),
+    };
+    const [event] = decodeStoredEvents(normalizeReceipt({ ...original, logs: [veto] }));
+    expect(event).toMatchObject({ name: "VetoCast", proposalId: proposalId.toString(), votingPower: 10n ** 20n });
+    expect(event.voter?.toLowerCase()).toBe(deployment.manager.toLowerCase());
   });
   it("ignores unrelated Safe logs but rejects receipts with only a foreign emitter", () => {
     const original = receiptFor();
@@ -85,7 +107,7 @@ describe("deployed receipt import", () => {
 describe("browser-local receipts", () => {
   it("survives reload, deduplicates reimports and handles out-of-order events", () => {
     const storage = new MemoryStorage();
-    saveReceipt(storage, normalizeReceipt(receiptFor(fixtureTransactions[6])));
+    saveReceipt(storage, normalizeReceipt(receiptFor(fixtureTransactions[1])));
     saveReceipt(storage, normalizeReceipt(receiptFor()));
     saveReceipt(storage, normalizeReceipt(receiptFor()));
     expect(storage.length).toBe(2);
